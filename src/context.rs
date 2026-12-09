@@ -232,6 +232,7 @@ impl TypeProtocol {
                 module.associated_function(&rune::runtime::Protocol::EQ, |this: &Self, other: &Self| this == other)?;
             },
             "CLONE" => quote_spanned! {self.protocol.span()=>
+                #[allow(clippy::clone_on_copy)]
                 module.associated_function(&rune::runtime::Protocol::CLONE, |this: &Self| this.clone())?;
             },
             _ => unreachable!("`parse()` ensures only supported protocols"),
