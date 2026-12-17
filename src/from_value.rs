@@ -252,7 +252,7 @@ impl Expander<'_> {
                 ..
             } = &self.tokens;
 
-            from_values.push(quote_spanned! {
+            from_values.push(quote_spanned_at! {
                 field.span() =>
                 #ident: match object.get(#name) {
                     Some(value) => #from_value::from_value(value.clone())?,

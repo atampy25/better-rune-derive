@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use proc_macro2::TokenStream;
-use quote::{format_ident, quote, quote_spanned, ToTokens};
+use quote::{format_ident, quote, ToTokens};
 use rune_core::hash::Hash;
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
@@ -213,7 +213,7 @@ pub(crate) fn expand_install_with(
 
     installers.extend(attr.protocols.iter().map(|protocol| protocol.expand()));
     installers.extend(attr.functions.iter().map(|function| {
-        quote_spanned! {function.span()=>
+        quote_spanned_at! {function.span()=>
             module.function_meta(#function)?;
         }
     }));
@@ -244,7 +244,7 @@ pub(crate) fn expand_install_with(
     }
 
     if let Some(install_with) = &attr.install_with {
-        installers.push(quote_spanned! { input.span() =>
+        installers.push(quote_spanned_at! { install_with.span() =>
             #install_with(module)?;
         });
     }

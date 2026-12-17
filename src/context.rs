@@ -2,7 +2,6 @@ use std::cell::RefCell;
 
 use proc_macro2::Span;
 use proc_macro2::TokenStream;
-use quote::quote_spanned;
 use quote::{quote, ToTokens};
 use syn::parse::ParseStream;
 use syn::parse_str;
@@ -205,33 +204,33 @@ impl TypeProtocol {
     pub fn expand(&self) -> TokenStream {
         if let Some(handler) = &self.handler {
             let protocol = &self.protocol;
-            return quote_spanned! {protocol.span()=>
+            return quote_spanned_at! {protocol.span()=>
                 module.associated_function(rune::runtime::Protocol::#protocol, #handler)?;
             };
         }
         match self.protocol.to_string().as_str() {
-            "ADD" => quote_spanned! {self.protocol.span()=>
+            "ADD" => quote_spanned_at! {self.protocol.span()=>
                 module.associated_function(&rune::runtime::Protocol::ADD, |this: Self, other: Self| this + other)?;
             },
-            "DISPLAY_FMT" => quote_spanned! {self.protocol.span()=>
+            "DISPLAY_FMT" => quote_spanned_at! {self.protocol.span()=>
                 module.associated_function(&rune::runtime::Protocol::DISPLAY_FMT, |this: &Self, f: &mut rune::runtime::Formatter| {
                     use rune::alloc::fmt::TryWrite;
                     rune::vm_write!(f, "{}", this)
                 })?;
             },
-            "DEBUG_FMT" => quote_spanned! {self.protocol.span()=>
+            "DEBUG_FMT" => quote_spanned_at! {self.protocol.span()=>
                 module.associated_function(&rune::runtime::Protocol::DEBUG_FMT, |this: &Self, f: &mut rune::runtime::Formatter| {
                     use rune::alloc::fmt::TryWrite;
                     rune::vm_write!(f, "{:?}", this)
                 })?;
             },
-            "PARTIAL_EQ" => quote_spanned! {self.protocol.span()=>
+            "PARTIAL_EQ" => quote_spanned_at! {self.protocol.span()=>
                 module.associated_function(&rune::runtime::Protocol::PARTIAL_EQ, |this: &Self, other: &Self| this == other)?;
             },
-            "EQ" => quote_spanned! {self.protocol.span()=>
+            "EQ" => quote_spanned_at! {self.protocol.span()=>
                 module.associated_function(&rune::runtime::Protocol::EQ, |this: &Self, other: &Self| this == other)?;
             },
-            "CLONE" => quote_spanned! {self.protocol.span()=>
+            "CLONE" => quote_spanned_at! {self.protocol.span()=>
                 #[allow(clippy::clone_on_copy)]
                 module.associated_function(&rune::runtime::Protocol::CLONE, |this: &Self| this.clone())?;
             },
@@ -404,11 +403,11 @@ impl Context {
                     match target {
                         GenerateTarget::Named { field_ident, field_name } => {
                             if let Some(custom) = &protocol.custom {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.field_function(&#protocol_field, #field_name, #custom)?;
                                 }
                             } else {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.field_function(&#protocol_field, #field_name, |s: &mut Self, value: #ty| {
                                         s.#field_ident $op value;
                                     })?;
@@ -417,11 +416,11 @@ impl Context {
                         }
                         GenerateTarget::Numbered { field_index } => {
                             if let Some(custom) = &protocol.custom {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.index_function(&#protocol_field, #field_index, #custom)?;
                                 }
                             } else {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.index_function(&#protocol_field, #field_index, |s: &mut Self, value: #ty| {
                                         s.#field_index $op value;
                                     })?;
@@ -449,11 +448,11 @@ impl Context {
                     match target {
                         GenerateTarget::Named { field_ident, field_name } => {
                             if let Some(custom) = &protocol.custom {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.field_function(&#protocol_field, #field_name, #custom)?;
                                 }
                             } else {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.field_function(&#protocol_field, #field_name, |s: &mut Self, value: #ty| {
                                         s.#field_ident $op value
                                     })?;
@@ -462,11 +461,11 @@ impl Context {
                         }
                         GenerateTarget::Numbered { field_index } => {
                             if let Some(custom) = &protocol.custom {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.index_function(&#protocol_field, #field_index, #custom)?;
                                 }
                             } else {
-                                quote_spanned! { field.span() =>
+                                quote_spanned_at! { field.span() =>
                                     module.index_function(&#protocol_field, #field_index, |s: &mut Self, value: #ty| {
                                         s.#field_index $op value
                                     })?;
@@ -621,7 +620,7 @@ impl Context {
                                         let protocol = g.tokens.protocol(&Protocol::GET);
                                         let ty = g.ty;
 
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.field_function(&#protocol, #field_name, |s: &Self| #vm_result::Ok(<#as_into as std::convert::From<#ty>>::from(#access)))?;
                                         }
                                     }
@@ -631,7 +630,7 @@ impl Context {
                                         let protocol = g.tokens.protocol(&Protocol::GET);
                                         let ty = g.ty;
 
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.index_function(&#protocol, #field_index, |s: &Self| #vm_result::Ok(<#as_into as std::convert::From<#ty>>::from(#access)))?;
                                         }
                                     }
@@ -642,7 +641,7 @@ impl Context {
                                         let access = g.attrs.clone_with.decorate(g.tokens, quote!(&s.#field_ident));
                                         let protocol = g.tokens.protocol(&Protocol::GET);
 
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.field_function(&#protocol, #field_name, |s: &Self| #vm_result::Ok(#access))?;
                                         }
                                     }
@@ -651,7 +650,7 @@ impl Context {
                                         let access = g.attrs.clone_with.decorate(g.tokens, quote!(&s.#field_index));
                                         let protocol = g.tokens.protocol(&Protocol::GET);
 
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.index_function(&#protocol, #field_index, |s: &Self| #vm_result::Ok(#access))?;
                                         }
                                     }
@@ -713,22 +712,22 @@ impl Context {
 
                             
                             let converted_value = if let Some(as_into) = &g.attrs.as_into {
-                                quote_spanned! { g.field.span() => ::std::convert::From::<#as_into>::from(value) }
+                                quote_spanned_at! { g.field.span() => ::std::convert::From::<#as_into>::from(value) }
                             } else {
-                                quote_spanned! { g.field.span() => value }
+                                quote_spanned_at! { g.field.span() => value }
                             };
 
                             if matches!(g.attrs.clone_with, CloneWith::BoxedClone) {
                                 match target {
                                     GenerateTarget::Named { field_ident, field_name } => {
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.field_function(&#protocol, #field_name, |s: &mut Self, value: #ty| {
                                                 s.#field_ident = ::std::boxed::Box::new(#converted_value);
                                             })?;
                                         }
                                     }
                                     GenerateTarget::Numbered { field_index } => {
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.index_function(&#protocol, #field_index, |s: &mut Self, value: #ty| {
                                                 s.#field_index = ::std::boxed::Box::new(#converted_value);
                                             })?;
@@ -738,14 +737,14 @@ impl Context {
                             } else {
                                 match target {
                                     GenerateTarget::Named { field_ident, field_name } => {
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.field_function(&#protocol, #field_name, |s: &mut Self, value: #ty| {
                                                 s.#field_ident = #converted_value;
                                             })?;
                                         }
                                     }
                                     GenerateTarget::Numbered { field_index } => {
-                                        quote_spanned! { g.field.span() =>
+                                        quote_spanned_at! { g.field.span() =>
                                             module.index_function(&#protocol, #field_index, |s: &mut Self, value: #ty| {
                                                 s.#field_index = #converted_value;
                                             })?;

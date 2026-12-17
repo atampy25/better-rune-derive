@@ -25,6 +25,14 @@
 #![allow(clippy::manual_map)]
 #![allow(clippy::too_many_arguments)]
 
+/// `quote_spanned!`, but names resolve the same as `quote!`.
+/// The span only sets where errors point.
+macro_rules! quote_spanned_at {
+    ($span:expr => $($tt:tt)*) => {
+        ::quote::quote_spanned!(::proc_macro2::Span::call_site().located_at($span) => $($tt)*)
+    };
+}
+
 mod any;
 mod const_value;
 mod context;
